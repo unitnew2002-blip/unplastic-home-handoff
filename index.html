@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>UNPLASTIC · главная · передача фронтенду</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300..600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17130f;--dim:#6f665c;--line:#d9d2c8;--bg:#faf8f4;--gold:#9a6b25;--soft:#efeae1}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Jost,system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:56px 24px 96px}
+h1{font-weight:320;font-size:clamp(36px,5vw,60px);line-height:1.05;letter-spacing:-.03em;margin:0 0 20px}
+h2{font-weight:350;font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:72px 0 16px;padding-top:20px;border-top:1px solid var(--ink)}
+h3{font-weight:500;font-size:19px;margin:32px 0 8px}
+p,ul,ol{max-width:780px}li{margin:5px 0}a{color:var(--gold)}
+code{font:13.5px/1.45 ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+pre{background:#17130f;color:#f2eadf;padding:16px 18px;overflow:auto;font:13.5px/1.6 ui-monospace,Menlo,monospace}pre code{background:none;padding:0;color:inherit}
+.scroll{overflow-x:auto;margin:16px 0 24px}table{border-collapse:collapse;width:100%;min-width:680px;font-size:15.5px;line-height:1.45}
+th{text-align:left;font-weight:500;color:var(--dim);font-size:14px}th,td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-variant-numeric:tabular-nums}.n{white-space:nowrap}
+nav ol{columns:2;column-gap:40px;padding-left:20px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 14px;margin:20px 0}.shots figure{margin:0}.shots img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.35;color:var(--dim);margin-top:6px}figcaption b{color:var(--ink);font-weight:500}
+.key{border-top:2px solid var(--gold);border-bottom:1px solid var(--line);padding:14px 0;margin:20px 0}
+.map{display:flex;height:64px;margin:20px 0 6px;font-size:12.5px;line-height:1.2}.map div{padding:8px 6px;overflow:hidden;color:#fff;border-right:1px solid var(--bg)}
+.a{background:#6b4a1f}.h{background:#c08a3a}.b{background:#21160e}.c{background:#4a4038}.d{background:#7b6a56}
+.legend{font-size:14px;color:var(--dim)}.legend i{display:inline-block;width:12px;height:12px;background:#c08a3a;vertical-align:-1px;margin-right:6px}
+@media(max-width:760px){.shots{grid-template-columns:1fr 1fr}nav ol{columns:1}}
+</style></head><body><main>
+
+<h1>UNPLASTIC, главная.<br>Передача фронтенду</h1>
+<p>Здесь описано, как устроена страница: из чего собран скролл, где стоят паузы, как сделан каждый переход и какие числа за него отвечают. Все значения взяты из кода, границы глав проверены в браузере при 1440×900.</p>
+<ul>
+<li>Живая версия: <a href="https://unitnew2002-blip.github.io/#menu=center&pos=left&font=jost&cta=outline&cap=callout&tip=tiles&foot=bar&ui=0&type=jost">unitnew2002-blip.github.io</a>. Смотреть лучше в Chrome на большом экране, в режиме инкогнито (почему, см. раздел 9).</li>
+<li>Исходники: <a href="https://github.com/unitnew2002-blip/unplastic-home-handoff/releases/download/2026-12-29/unplastic-home-2026-12-29.zip">unplastic-home-2026-12-29.zip</a> (120 МБ), вместе со всеми кадрами, видео и моделями. Сборка из него даёт те же файлы, что лежат по ссылке.</li>
+<li>Основа: твой проект packing hall, снимок от 17.12.2026. К нему добавлены первый экран, каталог, переход, паузы, футер, звук и навигация. Свет, текстуры и модели цеха не тронуты.</li>
+</ul>
+
+<nav><h2>Содержание</h2><ol>
+<li><a href="#run">Запуск</a></li><li><a href="#map">Карта скролла</a></li><li><a href="#delay">Пауза «каталог → производство»</a></li><li><a href="#hero">Первый экран и каталог</a></li><li><a href="#bridge">Цветной переход</a></li><li><a href="#hall">Цех, финал, команда, партнёры</a></li><li><a href="#engine">Кто двигает скролл</a></li><li><a href="#timings">Анимации по времени</a></li><li><a href="#flags">Параметры ссылки и хранилище</a></li><li><a href="#change">Как поменять тайминг</a></li><li><a href="#files">Что где лежит</a></li><li><a href="#todo">Что убрать и доделать</a></li>
+</ol></nav>
+
+<h2 id="run">1. Запуск</h2>
+<pre><code>npm ci
+npm run dev        # разработка
+npm run build      # astro check + сборка в dist/
+npm run preview    # посмотреть сборку</code></pre>
+<p>Стек: Astro 7, three.js 0.181, Lenis 1.3, TypeScript, SCSS. Собирается на Node 22.14, но одна из зависимостей просит 22.19 и выше, поэтому npm покажет предупреждение.</p>
+<p><code>npm test</code>: 21 тест проходит, 3 падают. <code>gallery-passage</code> падал уже в исходном снимке. Два теста <code>smooth-scroll</code> сломались после наших правок: <code>SmoothScroll.ts</code> теперь ищет <code>.scene</code> через <code>document</code>, а в тестовом окружении его нет. На работу сайта это не влияет, тесты нужно обновить.</p>
+
+<h2 id="map">2. Карта скролла</h2>
+<p>Единица измерения ниже: один экран, то есть высота окна. Страница занимает 24,64 экрана плюс футер. Все паузы и главы заданы в <code>vh</code> / <code>svh</code>, поэтому на другой высоте окна доли те же.</p>
+<div class="map" aria-hidden="true">
+<div class="a" style="flex:11.14">Первый экран, свойства, банки</div><div class="h" style="flex:.7"></div><div class="b" style="flex:1.6">Цвет</div><div class="c" style="flex:4.7">Проезд по цеху</div><div class="h" style="flex:1.7">Экран</div><div class="d" style="flex:1.1">Команда</div><div class="h" style="flex:.55"></div><div class="d" style="flex:1.35">Партнёры</div><div class="h" style="flex:.8"></div><div class="b" style="flex:.52"></div></div>
+<p class="legend"><i></i>паузы: скролл идёт, картинка держится</p>
+<div class="scroll"><table>
+<tr><th>Экраны</th><th>Что происходит</th><th>Чем задано</th></tr>
+<tr><td class="n">0</td><td>Видео: интро один раз, затем петля. Скролл ещё не тронут</td><td><code>vIntro</code>, <code>vLoop</code></td></tr>
+<tr><td class="n">0 → 11,64</td><td>Скролл листает кадры рендера 1–776</td><td><code>.scrolly</code> 1264vh, <code>PACE</code></td></tr>
+<tr><td class="n">≈ 1,1 → 3,8</td><td>Подпись «Первичный ПЭТ»</td><td><code>data-f/in/out/t</code> 165/185/300/312</td></tr>
+<tr><td class="n">≈ 4,1 → 6,4</td><td>Подпись «Крышка Easy Open»</td><td>315/335/430/445</td></tr>
+<tr><td class="n">≈ 10,4</td><td>Появляются названия банок и кнопки «В каталог», вместе</td><td><code>jarTags</code>, кадр 665</td></tr>
+<tr><td class="n">≈ 11,1</td><td>Банки встали и парят в видеопетле</td><td><code>LOOP_IN</code> = 736</td></tr>
+<tr><td class="n"><b>11,84</b></td><td>Снизу показался цвет</td><td><code>--jars-hold</code>, <code>--bridge-overlap</code></td></tr>
+<tr><td class="n">12,84</td><td>Цвет закрыл экран и начал растворяться, каталог скрыт</td><td><code>[data-bridge]</code></td></tr>
+<tr><td class="n">13,04</td><td>Цех ожил (до этого стоял один неподвижный кадр)</td><td><code>Core.ts</code>, <code>under</code></td></tr>
+<tr><td class="n">13,14</td><td>Камера тронулась</td><td><code>--bridge-cam</code> 130svh</td></tr>
+<tr><td class="n">13,44</td><td>Цвет полностью растворился</td><td>0,6 экрана</td></tr>
+<tr><td class="n">16,52 → 17,21</td><td>Поднимаются ворота</td><td>кадры камеры 152–183 из 225</td></tr>
+<tr><td class="n">17,88 → 19,86</td><td>«Собственное производство» и цифры</td><td><code>titleAt</code> .948, <code>team &gt; .015</code></td></tr>
+<tr><td class="n">18,14 → 19,84</td><td><b>Пауза:</b> камера стоит у экрана</td><td><code>--finale-hold</code> 170svh</td></tr>
+<tr><td class="n">19,84 → 20,94</td><td>Поворот к стене команды. Заголовок с 20,38</td><td><code>--team-travel</code> 110svh</td></tr>
+<tr><td class="n">20,94 → 21,49</td><td><b>Пауза:</b> стена держится</td><td><code>--team-hold</code> 55svh</td></tr>
+<tr><td class="n">21,49 → 22,84</td><td>Поворот к партнёрам. Заголовок с 22,15, кольца с 22,30</td><td><code>--partners-travel</code> 135svh</td></tr>
+<tr><td class="n">22,84 → 23,64</td><td><b>Пауза:</b> партнёры держатся</td><td><code>--partners-hold</code> 80svh</td></tr>
+<tr><td class="n">23,64 → конец</td><td>Снизу приходит футер, сцена уезжает вверх</td><td>обычный поток</td></tr>
+</table></div>
+<p>Знак ≈ стоит там, где граница плавает. Скролл начинает с того кадра, на котором в этот момент стояло видео (96–138), поэтому подписи в начале сдвигаются до 0,4 экрана, а у каталога до 0,05. Кроме того, кадры догоняют скролл с инерцией.</p>
+<div class="shots">
+<figure><img src="img/01-hero.jpg" alt="Первый экран"><figcaption><b>0</b> · первый экран</figcaption></figure>
+<figure><img src="img/02-pet.jpg" alt="Подпись Первичный ПЭТ"><figcaption><b>2,4</b> · первая подпись</figcaption></figure>
+<figure><img src="img/03-easy-open.jpg" alt="Подпись Easy Open"><figcaption><b>5,4</b> · вторая подпись</figcaption></figure>
+<figure><img src="img/04-catalog.jpg" alt="Три банки"><figcaption><b>11,6</b> · каталог, идёт пауза</figcaption></figure>
+<figure><img src="img/05-bridge-in.jpg" alt="Цвет наезжает"><figcaption><b>12,3</b> · цвет наезжает</figcaption></figure>
+<figure><img src="img/06-bridge-full.jpg" alt="Цвет закрыл экран"><figcaption><b>12,82</b> · цвет закрыл экран</figcaption></figure>
+<figure><img src="img/07-bridge-out.jpg" alt="Цвет растворяется"><figcaption><b>13,14</b> · растворяется, камера пошла</figcaption></figure>
+<figure><img src="img/08-hall.jpg" alt="Цех"><figcaption><b>15,4</b> · проезд по цеху</figcaption></figure>
+<figure><img src="img/09-finale.jpg" alt="Экран с фильмом"><figcaption><b>19</b> · пауза у экрана</figcaption></figure>
+<figure><img src="img/10-team.jpg" alt="Команда"><figcaption><b>21,1</b> · команда, пауза</figcaption></figure>
+<figure><img src="img/11-partners.jpg" alt="Партнёры"><figcaption><b>23,3</b> · партнёры, пауза</figcaption></figure>
+<figure><img src="img/12-footer.jpg" alt="Футер"><figcaption><b>24,1</b> · футер</figcaption></figure>
+</div>
+
+<h2 id="delay">3. Пауза «каталог → производство»</h2>
+<div class="key"><p>Самое важное место страницы. Без паузы цвет наезжал сразу, как только банки вставали, и кнопки «В каталог» никто не успевал заметить. Поэтому <b>кадры заканчиваются на полэкрана раньше, чем кончается блок</b>. Эту паузу нужно сохранить.</p></div>
+<p>Это не таймер. Пауза сделана длиной прокрутки: пользователь крутит, а банки, названия и кнопки стоят. Она складывается из трёх частей:</p>
+<div class="scroll"><table>
+<tr><th>Экраны</th><th>Часть</th><th>Где менять</th></tr>
+<tr><td class="n">11,14 → 11,64</td><td>Хвост кадров 736–776. Сами кадры уже не показываются: с 736-го играет видеопетля, банки парят</td><td><code>PACE</code>, третий участок, 0.63</td></tr>
+<tr><td class="n">11,64 → 12,14</td><td><code>--jars-hold</code>: ещё полэкрана, на которых кадры не двигаются вообще</td><td><code>hero.html:31</code></td></tr>
+<tr><td class="n">с 11,84</td><td><code>--bridge-overlap</code>: цвет заходит на 0,3 экрана раньше и перекрывает конец паузы</td><td><code>SceneBridge.astro:35</code></td></tr>
+</table></div>
+<p>Итог: банки стоят без помех <b>0,7 экрана</b> (11,14 → 11,84), а названия с кнопками видны <b>1,4 экрана</b> (10,44 → 11,84), пока снизу не покажется цвет.</p>
+<pre><code>/* hero.html:31 */
+.scrolly { height: calc(1264vh + var(--jars-hold)); --jars-hold: 50vh; }
+
+// hero.html:971, progress()
+const max = scrollyH - innerHeight - holdPx;   // holdPx = --jars-hold в пикселях
+return Math.min(1, Math.max(0, scrollY / max)); // дальше прогресс стоит на 1</code></pre>
+<p>Чтобы сделать паузу длиннее, достаточно поменять <code>--jars-hold</code>. Высота блока, остановка кадров, навигация и всё, что ниже, пересчитаются сами. Значение должно оставаться в <code>vh</code>: скрипт читает число и считает его процентом от высоты окна.</p>
+
+<h2 id="hero">4. Первый экран и каталог</h2>
+<p>Файл <code>src/hero/hero.html</code>. <code>HeroSequence.astro</code> при сборке делит его на стили, разметку и скрипт.</p>
+<h3>Видео и кадры меняются без стыка</h3>
+<p>Блок <code>.hero</code> закреплён (<code>sticky</code>), внутри четыре слоя: три видео и холст.</p>
+<ol>
+<li><b>idle.</b> Играет интро (кадры 1–116), за ним петля 96–138: синус, 360 кадров при 60 fps, то есть 6 секунд.</li>
+<li><b>enter.</b> Прокрутка больше 0,2%: видео замирает на текущем кадре, он становится началом (<code>f0</code>). Холст рисует тот же кадр и проявляется поверх за 0,35 с.</li>
+<li><b>scroll.</b> Холст листает кадры. Текущий кадр догоняет нужный: <code>1 − exp(−dt · 6)</code>.</li>
+<li><b>end.</b> На кадре 736 включается петля <code>vEnd</code>: косинус по кадрам 736–776, тоже 6 секунд. Старт в нижней точке, где скорость равна нулю, поэтому стык не виден.</li>
+<li><b>leave.</b> При прокрутке назад петля замирает, и холст продолжает с её кадра.</li>
+</ol>
+<h3>Темп: сколько скролла на кадр</h3>
+<div class="scroll"><table>
+<tr><th>Кадры</th><th>Вес</th><th>Скролл на кадр</th><th>Что в кадре</th></tr>
+<tr><td>1–628</td><td>1</td><td>≈ 2,0 vh</td><td>Банка, крышка, портал</td></tr>
+<tr><td>628–736</td><td>0.5</td><td>≈ 1,0 vh</td><td>Три банки вращаются на подиумах, вдвое быстрее</td></tr>
+<tr><td>736–776</td><td>0.63</td><td>≈ 1,2 vh</td><td>Банки парят, это часть паузы</td></tr>
+</table></div>
+<p>Темп подбирали вживую, участок с порталом намеренно оставлен обычным. Если поменять веса, длина остальных участков тоже изменится: общая высота фиксирована. Чтобы сохранить темп, меняй вместе с весами и <code>1264vh</code>.</p>
+<h3>Подписи и банки</h3>
+<ul>
+<li><code>data-f / in / out / t</code>: номера кадров, где подпись начинает входить, видна, начинает уходить, исчезла. Скролл только включает класс <code>.in</code>, сама анимация идёт по времени.</li>
+<li><code>data-anchor</code>: точка на детали по кадрам («кадр,x,y» в координатах рендера 2048×1080). По ней скрипт ведёт линию выноски.</li>
+<li>Названия банок и кнопки включаются на кадре 665, выключаются при возврате примерно на 656. Банки идут по очереди: 0, 160, 320 мс. Кнопка выходит <b>одновременно</b> со своим названием.</li>
+</ul>
+<h3>Загрузка кадров</h3>
+<p>776 файлов AVIF, 72 МБ. Скачивание, раскодирование и рисование идут в Worker на OffscreenCanvas. В памяти держится не больше 64 раскодированных кадров вокруг текущего. Если Worker недоступен, тот же код работает в основном потоке, а если браузер не умеет AVIF, остаётся видео.</p>
+<h3>Прелоадер</h3>
+<p>Страница открывается, когда готово всё: кадры, три видео, фильм, музыка, шрифты, цех (<code>scene:ready</code>) и зал команды (<code>scene:assets</code>). Если сцена молчит 90 секунд или сообщила об ошибке, страница всё равно откроется. После замены файлов обнови <code>FRAMES_BYTES</code> и <code>EXTRA_BYTES</code>, иначе процент будет неверным.</p>
+
+<h2 id="bridge">5. Цветной переход</h2>
+<p>Файл <code>SceneBridge.astro</code>. Приём и кривые взяты с <a href="https://thisismagma.com">thisismagma.com</a>.</p>
+<h3>Как он собран</h3>
+<ul>
+<li>Цех подложен <b>под</b> последний экран каталога: у <code>.scene</code> отрицательный <code>margin-top: −(100svh + 30svh)</code>, у <code>.scrolly</code> <code>z-index: 1</code>. Когда цвет растворяется, холст уже стоит на месте.</li>
+<li>Цвет <code>#21160e</code> непрозрачен на 99,5%, а не на 100%. Это намеренно: под полностью непрозрачным слоем Chrome перестаёт выводить холст, и при растворении был рывок.</li>
+<li>Пока цвет плотный, цех держит один готовый кадр и не рендерится. Это сняло подлагивание каталога.</li>
+</ul>
+<h3>Что двигается</h3>
+<div class="scroll"><table>
+<tr><th>Элемент</th><th>Запуск</th><th>Движение</th></tr>
+<tr><td>Каталог</td><td>Цвет показался снизу</td><td>Едет вверх на 60% скорости скролла, отстаёт на 40%</td></tr>
+<tr><td>Подпись «О нас»</td><td>Её верх выше 92% высоты окна</td><td>Буквы: снизу 110%, поворот 45° → 0. 1,5 с, шаг 8 мс</td></tr>
+<tr><td>Абзац, въезд</td><td>Его верх вошёл в окно</td><td>100 px → 0 за 2 с</td></tr>
+<tr><td>Абзац, буквы</td><td>По скроллу: контейнер от 100% до 30% высоты окна</td><td>Прозрачность .2 → 1 по очереди, с догоном <code>1 − exp(−dt · 3.5)</code></td></tr>
+<tr><td>Каталог, скрытие</td><td>Верх цвета ушёл за верх окна</td><td><code>visibility: hidden</code>, петля банок на паузе. Иначе кнопки просвечивали поверх цеха</td></tr>
+<tr><td>Цвет</td><td>В тот же момент</td><td>Прозрачность <code>(1 − u)²</code> за 0,6 экрана</td></tr>
+</table></div>
+<p>Кривая у подписи и абзаца: <code>cubic-bezier(.16, 1, .3, 1)</code>. При возврате к каталогу появление сыграет снова.</p>
+
+<h2 id="hall">6. Цех, финал, команда, партнёры</h2>
+<p>Высота <code>.scene</code> складывается в <code>global.scss:44–51</code>: 130 (переход) + 600 (цех) + 170 + 110 + 55 + 135 + 80 = 1280svh. Из 600svh цеха на маршрут камеры приходится 500: ещё 100 занимает само окно. Границы глав считаются в одном месте, <code>World.ts:306</code>, <code>ranges</code>.</p>
+<div class="key"><p><b>Ловушка.</b> Распорки <code>[data-…-runway]</code> и <code>[data-…-hold]</code> задают только длину. Их положение в документе на экран ниже, чем начало главы. Не привязывай к ним скролл и IntersectionObserver, бери <code>window.sceneChapters()</code>.</p></div>
+<h3>Камера</h3>
+<ul>
+<li>Маршрут из Blender: 226 точек. Основной вариант <b>v2</b>, проход на высоте 3,8 м. Начало над балконом и последний кадр у экрана исходные.</li>
+<li><code>straightenFinale</code>: в исходном маршруте камера у экрана садилась и одновременно уходила вправо. Сдвиг перенесён на проезд (доли маршрута .55–.84), и теперь она садится прямо.</li>
+<li>Пробовали и отклонили: опустить камеру уже в начале цеха; вариант v3 (2,6 м) основным.</li>
+</ul>
+<h3>Финал у экрана</h3>
+<p>Камера приезжает на 18,14 и стоит 1,7 экрана. Без этой паузы цифры мелькали на пару кадров. Фильм на экране запускается на 16,24, ещё до открытия ворот. Кнопка «Смотреть фильм» открывает полный ролик в диалоге.</p>
+<h3>Команда</h3>
+<ul>
+<li>Зал проявляется на t = .30–.68 главы, портреты на .46–.94, наведение работает с .84.</li>
+<li>Наведение: портрет растёт до 1,15 за 0,75 с, снизу появляется имя и должность.</li>
+<li>Кадрирование по лицу: <code>focus</code> в <code>TeamGallery.astro</code> (центр x, центр y, высота лица в долях фото).</li>
+</ul>
+<h3>Партнёры</h3>
+<ul>
+<li>Зал проявляется на t = .30–.68, кольца входят с .58, сборка с .6 длится 1,65 с по времени. Клики включаются с .94, когда сборка закончилась.</li>
+<li>Клик по логотипу меняет его местами с центральным за 1,66 с.</li>
+<li>В конце накладка с логотипами уезжает вместе с холстом (<code>--exit</code>), иначе она висела поверх футера.</li>
+</ul>
+<h3>Доводка главы</h3>
+<p>Работает только в команде и партнёрах. Если колесо остановилось на 210 мс посреди главы (t от .045 до .96), страница сама доезжает до её края за 1,3 с: вниз к концу, вверх к началу. На остальных блоках магнита нет, его просили убрать.</p>
+
+<h2 id="engine">7. Кто двигает скролл</h2>
+<ul>
+<li>Прокрутку сглаживает Lenis, <code>lerp: 0.09</code>. На тач-экранах остаётся нативная инерция. Поверх него не нужен ещё один scrub: он даст задержку.</li>
+<li>Порядок в кадре: <code>Time</code> → <code>Lenis.raf</code> → событие <code>page:frame</code> (каталог и цвет) → сцена → рендер. Поэтому цвет и каталог не дрожат относительно скролла. Покадровая анимация первого экрана живёт в своём <code>requestAnimationFrame</code>.</li>
+<li>Клик в правой навигации: 1,1 с, <code>1 − (1 − t)³</code>. Если до блока больше 4 экранов, переход мгновенный. Команда и партнёры открываются на .62 своей главы, где зал уже виден.</li>
+<li>Не вызывай <code>window.scrollTo({behavior: 'smooth'})</code>: он дерётся с Lenis. Есть <code>window.pageScrollTo(top, immediate)</code>.</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>Связь между hero.html и сценой</th><th>Зачем</th></tr>
+<tr><td><code>scene:ready</code>, <code>scene:assets</code>, <code>scene:error</code></td><td>Прелоадер ждёт цех и зал команды</td></tr>
+<tr><td><code>window.sceneAssetsReady</code></td><td>То же, если событие пришло раньше подписки</td></tr>
+<tr><td><code>window.sceneChapters()</code></td><td>Точки глав в пикселях для навигации</td></tr>
+<tr><td><code>window.pageScrollTo()</code></td><td>Прокрутка через Lenis</td></tr>
+<tr><td><code>.hero__shift[data-away]</code></td><td>Каталог скрыт, петля банок на паузе</td></tr>
+<tr><td><code>html[data-zone]</code></td><td>Где пользователь: <code>hero</code>, <code>bridge</code>, <code>scene</code>, <code>footer</code></td></tr>
+</table></div>
+<p>Фризы при первом входе в команду и партнёров вызывала линковка шейдеров. Теперь они прогреваются на загрузке (<code>warmPrograms</code>, <code>TeamRoom.warm</code>, <code>PartnerStage.prepare</code>). Если добавишь новый материал, его нужно прогреть так же.</p>
+
+<h2 id="timings">8. Анимации по времени</h2>
+<p>Скролл их только запускает. <code>--ease</code> = <code>cubic-bezier(.2, .7, .1, 1)</code>.</p>
+<div class="scroll"><table>
+<tr><th>Что</th><th>Длительность</th><th>Задержка</th><th>Движение</th></tr>
+<tr><td>Прелоадер уходит</td><td>.7 с</td><td>400 мс после 100%</td><td>Прозрачность, --ease</td></tr>
+<tr><td>Фон первого экрана</td><td>2.4 с</td><td>0</td><td>scale 1.06 → 1, --ease</td></tr>
+<tr><td>Пункты шапки</td><td>.7 с</td><td>200 мс + 60 мс на пункт</td><td>−10 px → 0, --ease</td></tr>
+<tr><td>Заголовок, буквы</td><td>.9 с</td><td>500 мс + 28 мс на букву</td><td>.35em, blur 8 px → 0, --ease</td></tr>
+<tr><td>Описание, буквы</td><td>.5 с</td><td>1300 мс + 12 мс на букву</td><td>Прозрачность</td></tr>
+<tr><td>Кнопка</td><td>.7 с</td><td>1,9 с</td><td>8 px → 0, --ease</td></tr>
+<tr><td>Подпись: точка / линия</td><td>.6 / .7 с</td><td>0 / 120 мс</td><td>scale с отскоком / scaleX</td></tr>
+<tr><td>Подпись: заголовок / текст</td><td>.9 / .9 с</td><td>380 мс + 32 мс на букву / 800 мс</td><td>.45em, blur 8 px / 12 px</td></tr>
+<tr><td>Название банки</td><td>.9 с</td><td>--d + 38 мс на букву</td><td>.45em, blur 8 px → 0, --ease</td></tr>
+<tr><td>Черта под названием</td><td>.9 с</td><td>--d + 420 мс</td><td>scaleX от центра</td></tr>
+<tr><td>Кнопка «В каталог»</td><td>.8 с</td><td>--d</td><td>18 px, scale .96 → 1, --ease</td></tr>
+<tr><td>Подсказка у винтовой</td><td>.55 с</td><td>плитки .16 и .26 с</td><td>Раскрытие сверху вниз, крышки с отскоком</td></tr>
+<tr><td>Заголовки сцен</td><td>1.8 с</td><td>.35 с</td><td>.22em, blur 6 px → 0, <code>cubic-bezier(.25,.6,.3,1)</code></td></tr>
+<tr><td>Плитки с цифрами</td><td>1.1 с</td><td>.25 / .4 / .55 с</td><td>clip-path снизу вверх, <code>cubic-bezier(.7,0,.2,1)</code></td></tr>
+<tr><td>Текст в плитках</td><td>.9 с</td><td>.7 / .85 / 1 с</td><td>.5em, blur 8 px → 0, <code>cubic-bezier(.2,.7,.2,1)</code></td></tr>
+<tr><td>Музыка</td><td>2,5 с вход, .7 с выход</td><td>после первого клика или клавиши</td><td>Громкость до .22</td></tr>
+</table></div>
+<p>Заголовки «Собственное производство», «Команда» и «Партнёры» используют один класс <code>.scene-title</code>. Счётчик у цифр пробовали и убрали. При <code>prefers-reduced-motion</code> Lenis отключается, анимации появления и повороты залов тоже.</p>
+
+<h2 id="flags">9. Параметры ссылки и хранилище</h2>
+<p>Хеш в ссылке хранит выбранный вариант. Утверждённый: <code>menu=center, pos=left, font=jost, cta=outline, cap=callout, tip=tiles, foot=bar</code>. Он же стоит по умолчанию, так что в проде хеш не нужен, а остальные варианты можно удалить.</p>
+<div class="scroll"><table>
+<tr><th>Параметр</th><th>Что делает</th></tr>
+<tr><td><code>#ui=1</code></td><td>Панель «Варианты» на первом экране</td></tr>
+<tr><td><code>?tools=1</code>, <code>?debug</code></td><td>Панель «Настройки сцены» в цехе</td></tr>
+<tr><td><code>?cam=v1|v2|v3</code></td><td>Вариант камеры</td></tr>
+<tr><td><code>?warm=0</code></td><td>Без прогрева шейдеров, для сравнения</td></tr>
+</table></div>
+<p>Почему инкогнито: ручные настройки остаются в <code>localStorage</code> и перебивают значения из кода. Ключи: <code>hall-camera</code>, <code>bridge-color</code>, <code>unplastic.packinghall.look.v5</code>, <code>unplastic:sound:2</code>.</p>
+
+<h2 id="change">10. Как поменять тайминг</h2>
+<div class="scroll"><table>
+<tr><th>Задача</th><th>Где</th></tr>
+<tr><td>Дольше держать банки перед цветом</td><td><code>--jars-hold</code>, <code>hero.html:31</code></td></tr>
+<tr><td>Цвет заходит раньше или позже</td><td><code>--bridge-overlap</code>, <code>SceneBridge.astro:35</code></td></tr>
+<tr><td>Когда трогается камера</td><td><code>--bridge-cam</code>, там же. 100svh подложки плюс 30svh растворения</td></tr>
+<tr><td>Скорость растворения цвета</td><td><code>vh * 0.6</code>, <code>SceneBridge.astro:179</code>. Вместе с ней поправь порог зоны в <code>index.astro</code> (1.1 экрана)</td></tr>
+<tr><td>Скорость проезда по цеху</td><td><code>600svh</code>, <code>global.scss:51</code></td></tr>
+<tr><td>Паузы у экрана, команды, партнёров</td><td><code>--finale-hold</code>, <code>--team-hold</code>, <code>--partners-hold</code>, <code>global.scss:46–50</code></td></tr>
+<tr><td>Темп кадров</td><td><code>PACE</code>, <code>hero.html:944</code></td></tr>
+<tr><td>Общая мягкость скролла</td><td><code>lerp</code>, <code>SmoothScroll.ts:38</code></td></tr>
+</table></div>
+<p>Доводка глав и навигация читают высоты из вёрстки, отдельно их править не нужно.</p>
+
+<h2 id="files">11. Что где лежит</h2>
+<div class="scroll"><table>
+<tr><th>Файл</th><th>Что в нём</th><th>Статус</th></tr>
+<tr><td><code>src/hero/hero.html</code></td><td>Первый экран, каталог, прелоадер, навигация</td><td>новый</td></tr>
+<tr><td><code>src/components/SceneBridge.astro</code></td><td>Цветной переход</td><td>новый</td></tr>
+<tr><td><code>src/components/SiteFooter.astro</code>, <code>SoundToggle.astro</code></td><td>Футер, музыка</td><td>новые</td></tr>
+<tr><td><code>src/styles/global.scss</code></td><td>Длины глав, паузы, общий заголовок</td><td>дополнен</td></tr>
+<tr><td><code>core/input/SmoothScroll.ts</code></td><td>Отсчёт от <code>.scene</code>, событие <code>page:frame</code>, <code>pageScrollTo</code></td><td>изменён</td></tr>
+<tr><td><code>core/Core.ts</code>, <code>core/Renderer.ts</code></td><td>Когда рисовать цех, прогрев шейдеров</td><td>изменены</td></tr>
+<tr><td><code>core/Camera.ts</code></td><td>Высота прохода и прямая посадка</td><td>изменён</td></tr>
+<tr><td><code>core/world/World.ts</code></td><td>Границы глав и паузы. В git-диффе файл выглядит переписанным из-за переводов строк, смотри с <code>git diff -w --ignore-cr-at-eol</code></td><td>изменён</td></tr>
+<tr><td><code>TeamGallery.ts</code>, <code>TeamRoom.ts</code></td><td>Подписи вместо диалога с фото, кадрирование по лицу</td><td>изменены</td></tr>
+<tr><td><code>Partners.ts</code>, <code>PartnerStage.ts</code></td><td>Заголовок, уход к футеру, прогрев</td><td>изменены</td></tr>
+<tr><td><code>public/hero/</code></td><td>Кадры и видео, 97 МБ. Стоит в <code>.gitignore</code>, бери из архива</td><td>новая</td></tr>
+<tr><td><code>ProductionStory</code> (.astro и .ts)</td><td>Карточки в цехе. На страницу не подключены</td><td>не используется</td></tr>
+</table></div>
+<p><code>README.md</code> в архиве остался от исходного проекта: там описан экспорт из Blender.</p>
+
+<h2 id="todo">12. Что убрать и доделать</h2>
+<h3>Убрать перед продом</h3>
+<ul>
+<li>Панель «Цвет плашки» с пипеткой в <code>SceneBridge.astro</code> (<code>.bridge-tint</code> и её скрипт). <b>Сейчас она видна на живой ссылке</b> внизу слева во время перехода.</li>
+<li>Панель «Варианты» (<code>.tweak</code>), невыбранные варианты стилей, шрифты Oranienbaum и Medeo Sans.</li>
+<li>В прелоадере текст «Главная · черновое полотно» и пояснение под ним.</li>
+<li><code>site</code> в <code>astro.config.mjs</code>: указан адрес временной публикации.</li>
+</ul>
+<h3>Не хватает данных</h3>
+<ul>
+<li>Имена и должности: сейчас «Имя Фамилия / Должность».</li>
+<li>Два белых портрета: директор и новый сотрудник.</li>
+<li>Ссылки шапки и кнопок (<code>#catalog</code>, <code>#catalog-easy-open</code>, <code>#cart</code>, <code>#account</code> и другие) пока никуда не ведут. Ссылки футера ведут на текущий unplastic.ru.</li>
+</ul>
+<h3>Не проверено</h3>
+<ul>
+<li>Телефоны и Safari. Первый блок посчитан в <code>vh</code>, сцена в <code>svh</code>: на мобильных с плавающей адресной строкой они расходятся, и стык каталога с цветом может сместиться. Начни проверку с него.</li>
+<li>Главная сразу качает около 84 МБ. Для мобильного интернета нужен отдельный, лёгкий вариант.</li>
+</ul>
+</main></body></html>
